@@ -28,6 +28,7 @@ export default function ResultView({
   onCancelExit,
   onConfirmExit,
   onDownloaded,
+  onResultReady,
   IconComponent: Icon,
   ConfirmExitComponent: ConfirmExit,
 }) {
@@ -118,6 +119,11 @@ export default function ResultView({
     }
   }, [filterId, frameId, layoutId, mirrorResult, shots])
 
+  useEffect(() => {
+    if (!blob || isComposing) return
+    onResultReady?.({ blob, frameName: frame.name, layoutId, createdAt: Date.now() })
+  }, [blob, frame.name, isComposing, layoutId, onResultReady])
+
   useEffect(() => () => {
     if (downloadUrlRef.current) URL.revokeObjectURL(downloadUrlRef.current)
     revokeTimersRef.current.forEach((timer) => window.clearTimeout(timer))
@@ -183,16 +189,16 @@ export default function ResultView({
         </div>
       </section>
       <section className="result-message">
-        <span className="result-kicker">SESI SELESAI</span>
-        <AnimatedHeading text="Ini dia hasilnya!" />
-        <p>Simpan kenangannya. Jangan lupa ajak temanmu!</p>
-        <div className="result-actions">
-          <PressableButton className="button button-primary button-large" onClick={download} disabled={!blob || isComposing}><Icon name="download" /> {blob && !isComposing ? 'Download' : 'Menyiapkan foto...'}</PressableButton>
-          <button className="button button-outline" onClick={onRetake}>Foto Ulang</button><kbd className="result-key">R</kbd>
-        </div>
-        {error && <p className="error-message" role="alert">{error}</p>}
-        {blob && !isComposing && <p className="file-hint"><Icon name="check" size={16} /> JPEG siap diunduh · {(blob.size / 1024).toFixed(0)} KB</p>}
-        <div className="result-settings-share">
+        <div className="result-main-col">
+          <span className="result-kicker">SESI SELESAI</span>
+          <AnimatedHeading text="Ini dia hasilnya!" />
+          <p>Simpan kenangannya. Jangan lupa ajak temanmu!</p>
+          <div className="result-actions">
+            <PressableButton className="button button-primary button-large" onClick={download} disabled={!blob || isComposing}><Icon name="download" /> {blob && !isComposing ? 'Download' : 'Menyiapkan foto...'}</PressableButton>
+            <button className="button button-outline" onClick={onRetake}>Foto Ulang</button><kbd className="result-key">R</kbd>
+          </div>
+          {error && <p className="error-message" role="alert">{error}</p>}
+          {blob && !isComposing && <p className="file-hint"><Icon name="check" size={16} /> JPEG siap diunduh · {(blob.size / 1024).toFixed(0)} KB</p>}
           <section className="result-appearance-panel" aria-label="Atur tampilan">
             <h2>Atur tampilan</h2>
             <div className="result-appearance-row result-theme-row">
@@ -223,11 +229,11 @@ export default function ResultView({
               </div>
             </div>
           </section>
-          <section className="result-share" aria-label="Simpan foto dengan QR">
-            <QRCard status={qrStatus} url={qrUrl} onRetry={upload.retry} />
-            <p className="privacy-note"><Icon name="lock" size={15} /> Foto disimpan sementara untuk QR dan akan dihapus setelah acara.</p>
-          </section>
         </div>
+        <section className="result-share" aria-label="Simpan foto dengan QR">
+          <QRCard status={qrStatus} url={qrUrl} onRetry={upload.retry} />
+          <p className="privacy-note"><Icon name="lock" size={15} /> Foto disimpan sementara untuk QR dan akan dihapus setelah acara.</p>
+        </section>
       </section>
       <div className="result-reset"><span>◷ &nbsp;Kembali otomatis dalam 60 detik</span><button onClick={onHome}>Selesai</button></div>
       {confirmExit && <ConfirmExit onDownload={download} onCancel={onCancelExit} onConfirm={onConfirmExit} downloadDisabled={!blob || isComposing} />}

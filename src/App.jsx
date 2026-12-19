@@ -193,12 +193,19 @@ function Landing({ onStart }) {
         <div className="orbit orbit-outer" /><div className="orbit orbit-inner" />
         <svg className="hero-trajectory" viewBox="0 0 900 600" preserveAspectRatio="none" aria-hidden="true"><path d="M5 492 C230 485 322 568 487 470 S720 215 897 125" /></svg>
         <div className="orbit-glow" />
+        <span className="landing-sparkle landing-sparkle-a" aria-hidden="true">✦</span>
+        <span className="landing-sparkle landing-sparkle-b" aria-hidden="true">✦</span>
         <div className="float-icon float-hash">#</div><div className="float-icon float-spark">✧</div>
         <div className="float-icon float-bolt">ϟ</div><div className="float-icon float-camera"><Icon name="camera" size={18} /></div>
-        <div className="landing-frame-entry">
-          <div className="landing-frame-float">
-            <CrossfadeImage className="landing-frame-image" src={currentPreview || currentFrame.artwork['strip-4'].preview} alt={`Contoh ${currentFrame.name} dengan foto`} />
+        <div className="landing-photo-stage">
+          <div className="landing-frame-entry">
+            <div className="landing-frame-float">
+              <div className="landing-photo-card">
+                <CrossfadeImage className="landing-frame-image" src={currentPreview || currentFrame.artwork['strip-4'].preview} alt={`Contoh ${currentFrame.name} dengan foto`} />
+              </div>
+            </div>
           </div>
+          <div className="landing-photo-shadow" aria-hidden="true" />
         </div>
         {currentPreviewError && <p className="landing-preview-error" role="status">Pratinjau {currentFrame.name} gagal dimuat: {currentPreviewError}</p>}
       </div>
@@ -337,7 +344,7 @@ function Setup({ poses, setPoses, layoutId, setLayoutId, frameId, setFrameId, on
         </aside>
       </div>
       <div className="setup-actions">
-        <button className="button button-quiet" onClick={onBack}>Kembali <kbd>ESC</kbd></button>
+        <button className="button button-quiet" onClick={onBack}>Kembali <kbd>B</kbd></button>
         <PressableButton className="button button-primary" onClick={onContinue}><Icon name="arrow" /> Lanjut <kbd>ENTER</kbd></PressableButton>
       </div>
     </main>
@@ -353,7 +360,7 @@ function Review({ shots, frameId, mirrorResult, onRetake, onFinish, onStartOver 
         <p>Pilih pose yang mau diulang, atau lanjut kalau semuanya sudah JOSS.</p>
         <span className="review-mode">HASIL FOTO: {mirrorResult ? 'CERMIN' : 'NORMAL'}</span>
       </div>
-      <div className="review-shots">
+      <div className="review-shots" style={{ '--shot-count': Math.max(1, shots.length) }}>
         {shots.map((shot, index) => <article className="shot-card" style={{ '--stagger-index': index }} key={`shot-${index}`}>
           <div className="shot-image" style={{ background: frame.bg }}><img src={shot.toDataURL('image/jpeg', 0.88)} alt={`Pose ${index + 1}`} /><span className="shot-index">POSE {String(index + 1).padStart(2, '0')}</span></div>
           <h2>Pose {index + 1}</h2>
@@ -368,12 +375,95 @@ function Review({ shots, frameId, mirrorResult, onRetake, onFinish, onStartOver 
   )
 }
 
-function OperatorPanel({ devices, deviceId, setDeviceId, countdownSeconds, setCountdownSeconds, muted, onToggleMuted, onReset, onClose, error }) {
+const STATS_STORAGE_KEY = 'pens-joss-stats'
+
+function getTodayKey() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+function loadDailyStats() {
+  const today = getTodayKey()
+  try {
+    const raw = localStorage.getItem(STATS_STORAGE_KEY)
+    if (!raw) return { date: today, sessions: 0, downloads: 0 }
+    const parsed = JSON.parse(raw)
+    if (parsed?.date !== today) return { date: today, sessions: 0, downloads: 0 }
+    return {
+      date: today,
+      sessions: Number(parsed.sessions) || 0,
+      downloads: Number(parsed.downloads) || 0,
+    }
+  } catch {
+    return { date: today, sessions: 0, downloads: 0 }
+  }
+}
+
+function saveDailyStats(stats) {
+  try {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats))
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function formatSessionTime(timestamp) {
+  const date = new Date(timestamp)
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+function formatLayoutName(layoutId) {
+  if (layoutId === 'grid-4') return 'Grid 2×2'
+  if (layoutId === 'strip-3') return 'Strip 3 Pose'
+  return 'Strip 4 Pose'
+}
+
+function OperatorPanel({
+  devices,
+  deviceId,
+  setDeviceId,
+  countdownSeconds,
+  setCountdownSeconds,
+  muted,
+  onToggleMuted,
+  dailyStats,
+  lastSession,
+  onDownloadLastSession,
+  onReset,
+  onClose,
+  error,
+}) {
   return (
     <div className="operator-backdrop">
       <section className="operator-panel" role="dialog" aria-modal="true" aria-labelledby="operator-title">
         <h1 id="operator-title">Menu Operator</h1>
         <p>Pengaturan kios · tidak tampil untuk pengunjung</p>
+        <div className="operator-stats" aria-label="Statistik hari ini">
+          <div className="operator-stat-card">
+            <span>TOTAL SESI HARI INI</span>
+            <b>{dailyStats.sessions}</b>
+          </div>
+          <div className="operator-stat-card">
+            <span>TOTAL UNDUHAN</span>
+            <b>{dailyStats.downloads}</b>
+          </div>
+        </div>
+        <div className="operator-last-session">
+          <div>
+            <b>Sesi terakhir</b>
+            {lastSession?.blob
+              ? <small>{formatSessionTime(lastSession.createdAt)} · {lastSession.frameName} · {formatLayoutName(lastSession.layoutId)} · {(lastSession.blob.size / 1024).toFixed(0)} KB</small>
+              : <small>Belum ada sesi foto selesai di perangkat ini.</small>}
+          </div>
+          <button
+            type="button"
+            className="button button-outline operator-download-btn"
+            onClick={onDownloadLastSession}
+            disabled={!lastSession?.blob}
+          >
+            <Icon name="download" size={16} /> Unduh Ulang
+          </button>
+        </div>
         <label><b>Pilih kamera</b><select value={deviceId} onChange={(event) => setDeviceId(event.target.value)}><option value="">Kamera bawaan</option>{devices.map((device, index) => <option value={device.deviceId} key={device.deviceId}>{device.label || `Kamera ${index + 1}`}</option>)}</select></label>
         <label><b>Durasi countdown</b><select value={countdownSeconds} onChange={(event) => setCountdownSeconds(Number(event.target.value))}><option value={3}>3 detik</option><option value={5}>5 detik</option></select></label>
         <label><b>Suara</b><button className={`operator-state ${muted ? 'off' : ''}`} onClick={onToggleMuted}>{muted ? 'Mati ●' : 'Aktif ●'}</button></label>
@@ -407,6 +497,8 @@ function App() {
   const [idleReset, setIdleReset] = useState(0)
   const [confirmExit, setConfirmExit] = useState(false)
   const [hasDownloaded, setHasDownloaded] = useState(false)
+  const [dailyStats, setDailyStats] = useState(loadDailyStats)
+  const [lastSession, setLastSession] = useState(null)
   const lastShortcut = useRef(0)
   const operatorHoldTimer = useRef(null)
   useButtonFeedback(muted)
@@ -455,6 +547,7 @@ function App() {
   }, [changeScreen])
 
   const activeIndices = useMemo(() => retakeIndex === null ? Array.from({ length: poses }, (_, index) => index) : [retakeIndex], [poses, retakeIndex])
+  const activeShots = useMemo(() => shots.slice(0, poses), [poses, shots])
 
   const toggleFullscreen = useCallback(async () => {
     try {
@@ -490,6 +583,39 @@ function App() {
     else openOperator()
   }, [openOperator, operatorOpen])
 
+  const updateDailyStats = useCallback((updater) => {
+    setDailyStats((previous) => {
+      const today = getTodayKey()
+      const base = previous.date === today ? previous : { date: today, sessions: 0, downloads: 0 }
+      const next = updater(base)
+      saveDailyStats(next)
+      return next
+    })
+  }, [])
+
+  const openResult = useCallback(() => {
+    updateDailyStats((stats) => ({ ...stats, sessions: stats.sessions + 1 }))
+    changeScreen('result')
+  }, [changeScreen, updateDailyStats])
+
+  const handleDownloaded = useCallback(() => {
+    setHasDownloaded(true)
+    updateDailyStats((stats) => ({ ...stats, downloads: stats.downloads + 1 }))
+  }, [updateDailyStats])
+
+  const downloadLastSession = useCallback(() => {
+    if (!lastSession?.blob) return
+    const now = new Date(lastSession.createdAt || Date.now())
+    const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
+    const url = URL.createObjectURL(lastSession.blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `photobooth-${date}.jpg`
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    updateDailyStats((stats) => ({ ...stats, downloads: stats.downloads + 1 }))
+  }, [lastSession, updateDailyStats])
+
   const startOver = useCallback(() => {
     changeScreen('capture', () => {
       setShots([])
@@ -512,7 +638,7 @@ function App() {
       if (event.repeat || event.target.closest('button, input, select, textarea, a')) return
       const key = event.key.toLowerCase()
       if (confirmExit) {
-        if (key === 'escape') setConfirmExit(false)
+        if (key === 'b' || key === 'escape') setConfirmExit(false)
         return
       }
       if (key === 'f') {
@@ -520,9 +646,10 @@ function App() {
         toggleFullscreen()
         return
       }
-      if (key === 'escape' && screen !== 'landing') {
+      if (key === 'b' && screen !== 'landing') {
         event.preventDefault()
-        if (screen === 'result' && !hasDownloaded) setConfirmExit(true)
+        if (screen === 'capture') changeScreen(retakeIndex === null ? 'setup' : 'review')
+        else if (screen === 'result' && !hasDownloaded) setConfirmExit(true)
         else reset()
         return
       }
@@ -537,11 +664,11 @@ function App() {
       lastShortcut.current = now
       if (screen === 'landing') changeScreen('setup')
       else if (screen === 'setup') changeScreen('capture')
-      else if (screen === 'review') changeScreen('result')
+      else if (screen === 'review') openResult()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [changeScreen, confirmExit, hasDownloaded, reset, screen, startOver, toggleFullscreen, toggleOperator])
+  }, [changeScreen, confirmExit, hasDownloaded, openResult, reset, retakeIndex, screen, startOver, toggleFullscreen, toggleOperator])
 
   useEffect(() => {
     if (screen === 'landing' || screen === 'capture') return undefined
@@ -585,11 +712,11 @@ function App() {
         {screen === 'landing' && <Landing onStart={() => changeScreen('setup')} />}
         {screen === 'setup' && <Setup poses={poses} setPoses={setPoses} layoutId={layoutId} setLayoutId={setLayoutId} frameId={frameId} setFrameId={setFrameId} onBack={reset} onContinue={() => changeScreen('capture')} />}
         {screen === 'capture' && <CameraBooth indices={activeIndices} shots={shots} poseCount={poses} layoutId={layoutId} frame={currentFrame} muted={muted} countdownSeconds={countdownSeconds} deviceId={deviceId} onShot={handleShot} onDone={finishCapture} onCancel={() => changeScreen(retakeIndex === null ? 'setup' : 'review')} />}
-        {screen === 'review' && <Review shots={shots.slice(0, poses)} frameId={frameId} mirrorResult={mirrorResult} onRetake={(index) => changeScreen('capture', () => setRetakeIndex(index))} onFinish={() => changeScreen('result')} onStartOver={startOver} />}
-        {screen === 'result' && <ResultView shots={shots.slice(0, poses)} frameId={frameId} onFrameChange={setFrameId} layoutId={layoutId} filterId={filterId} filters={FILTERS} onFilterChange={setFilterId} mirrorResult={mirrorResult} onMirrorChange={setMirrorResult} onRetake={startOver} onHome={handleHome} confirmExit={confirmExit} onCancelExit={() => setConfirmExit(false)} onConfirmExit={reset} onDownloaded={() => setHasDownloaded(true)} IconComponent={Icon} ConfirmExitComponent={ConfirmExit} />}
+        {screen === 'review' && <Review shots={activeShots} frameId={frameId} mirrorResult={mirrorResult} onRetake={(index) => changeScreen('capture', () => setRetakeIndex(index))} onFinish={openResult} onStartOver={startOver} />}
+        {screen === 'result' && <ResultView shots={activeShots} frameId={frameId} onFrameChange={setFrameId} layoutId={layoutId} filterId={filterId} filters={FILTERS} onFilterChange={setFilterId} mirrorResult={mirrorResult} onMirrorChange={setMirrorResult} onRetake={startOver} onHome={handleHome} confirmExit={confirmExit} onCancelExit={() => setConfirmExit(false)} onConfirmExit={reset} onDownloaded={handleDownloaded} onResultReady={setLastSession} IconComponent={Icon} ConfirmExitComponent={ConfirmExit} />}
       </ScreenTransition>
       {idleCountdown !== null && <div className="idle-dialog-backdrop"><section className="idle-dialog" role="dialog" aria-modal="true"><div className="idle-progress-ring" role="timer" aria-label="Waktu sebelum kembali ke awal"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" /><circle cx="27" cy="27" r="24" style={{ strokeDashoffset: `${151 * (1 - idleCountdown / 10)}` }} /></svg><b>{idleCountdown}</b></div><AnimatedHeading as="h2" text="Masih di sini?" /><p>Kembali ke awal dalam <span className="idle-count-value" key={idleCountdown}>{idleCountdown}</span>...</p><div className="idle-progress"><i style={{ '--progress': idleCountdown / 10 }} /></div><PressableButton className="button button-primary" onClick={() => setIdleReset((value) => value + 1)}>Lanjutkan</PressableButton></section></div>}
-      {operatorOpen && <OperatorPanel devices={devices} deviceId={deviceId} setDeviceId={setDeviceId} countdownSeconds={countdownSeconds} setCountdownSeconds={setCountdownSeconds} muted={muted} onToggleMuted={() => setMuted((value) => !value)} onReset={() => { reset(); setOperatorOpen(false) }} onClose={() => setOperatorOpen(false)} error={operatorError} />}
+      {operatorOpen && <OperatorPanel devices={devices} deviceId={deviceId} setDeviceId={setDeviceId} countdownSeconds={countdownSeconds} setCountdownSeconds={setCountdownSeconds} muted={muted} onToggleMuted={() => setMuted((value) => !value)} dailyStats={dailyStats} lastSession={lastSession} onDownloadLastSession={downloadLastSession} onReset={() => { reset(); setOperatorOpen(false) }} onClose={() => setOperatorOpen(false)} error={operatorError} />}
       <button className="operator-hotspot" aria-label="Buka panel operator" onPointerDown={() => { operatorHoldTimer.current = window.setTimeout(openOperator, 3000) }} onPointerUp={() => window.clearTimeout(operatorHoldTimer.current)} onPointerLeave={() => window.clearTimeout(operatorHoldTimer.current)} />
       <footer className={`global-footer ${screen === 'landing' ? 'landing-footer' : ''} ${screen === 'result' ? 'result-global-footer' : ''}`}>
         {screen === 'landing'

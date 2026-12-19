@@ -46,12 +46,45 @@
 .process-row { animation: motion-reveal-up 360ms var(--ease-out) 420ms both; }
 .setup-row { animation: motion-reveal-up 360ms var(--ease-out) calc(120ms + var(--stagger-index, 0) * 80ms) both; }
 .setup-preview { animation: motion-reveal-up 420ms var(--ease-out) 100ms both; }
+.brand-mark {
+  transition: transform var(--dur-base) var(--ease-spring), box-shadow var(--dur-base) var(--ease-out);
+}
+.brand:hover .brand-mark {
+  transform: scale(1.06) rotate(-3deg);
+  box-shadow: 0 0 18px rgba(67, 202, 255, 0.35);
+}
+.live-status i,
+.camera-ready-label i {
+  animation: motion-live-pulse 2.2s ease-in-out infinite;
+}
+.global-footer { animation: motion-reveal-up 400ms var(--ease-out) 220ms both; }
+.orbit-outer { animation: motion-orbit-spin 38s linear infinite; }
+.orbit-inner { animation: motion-orbit-spin-rev 28s linear infinite; }
+.orbit-glow { animation: motion-orbit-glow 5s ease-in-out infinite; }
+.landing-sparkle-a { animation: motion-sparkle-float 3.8s ease-in-out infinite; }
+.landing-sparkle-b { animation: motion-sparkle-float 4.4s ease-in-out -1.6s infinite; }
+.landing-photo-shadow { animation: motion-result-shadow 5.2s ease-in-out infinite; }
+.hero-trajectory path { animation: motion-trajectory-glow 4s ease-in-out infinite; }
+.process-row span {
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+.process-row span:hover { transform: translateY(-2px); }
+
+.setup-options { animation: motion-reveal-up 380ms var(--ease-out) 80ms both; }
+.setup-actions { animation: motion-reveal-up 360ms var(--ease-out) 240ms both; }
 .setup-preview .layout-preview {
-  animation: motion-preview-crossfade 240ms var(--ease-out) both;
+  animation: motion-preview-crossfade 240ms var(--ease-out) both, motion-setup-float 4.8s ease-in-out 280ms infinite;
 }
 .camera-thumb { animation: motion-reveal-up 360ms var(--ease-out) calc(var(--stagger-index, 0) * 70ms) both; }
 .camera-thumb.pose-arrival { animation: motion-shot-arrive 450ms var(--ease-spring) both; }
-.pose-dots i.done { animation: motion-selection-pop 300ms var(--ease-spring); }
+.camera-ready-label { animation: motion-reveal-up 320ms var(--ease-out) 120ms both; }
+.camera-start-overlay span { animation: motion-badge-breathe 2.4s ease-in-out infinite; }
+.camera-bottom-progress { animation: motion-reveal-up 360ms var(--ease-out) 180ms both; }
+.pose-dots i.done {
+  animation: motion-selection-pop 300ms var(--ease-spring);
+  box-shadow: 0 0 12px rgba(255, 133, 27, 0.7);
+}
+.camera-side { animation: motion-reveal-up 380ms var(--ease-out) 120ms both; }
 .camera-side h2,
 .camera-side > p { animation: motion-reveal-up 360ms var(--ease-out) 80ms both; }
 .error-guide h2 { animation: motion-reveal-up 360ms var(--ease-out) both; }
@@ -267,8 +300,26 @@ html.native-view-transition .page-enter { animation: none; }
 .camera-error-icon { animation: motion-error-shake 500ms var(--ease-spring) 100ms both; }
 .guide-step { animation: motion-reveal-up 360ms var(--ease-out) calc(var(--stagger-index, 0) * 80ms) both; }
 
-.shot-card { animation: motion-reveal-up 420ms var(--ease-out) calc(var(--stagger-index, 0) * 80ms) both; }
+.review-mode { animation: motion-reveal-up 340ms var(--ease-out) 140ms both; }
+.review-actions { animation: motion-reveal-up 360ms var(--ease-out) 240ms both; }
+.shot-card {
+  animation: motion-reveal-up 420ms var(--ease-out) calc(var(--stagger-index, 0) * 80ms) both;
+  transition: transform var(--dur-base) var(--ease-spring), border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+.shot-card:hover {
+  transform: translateY(-6px);
+  border-color: #35c9fa;
+  box-shadow: 0 16px 36px rgba(2, 12, 32, 0.45);
+}
+.shot-image img { transition: transform 360ms var(--ease-out); }
+.shot-card:hover .shot-image img { transform: scale(1.04); }
 .shot-card:hover .shot-retake { transform: translateY(-2px); }
+.result-kicker { display: inline-block; animation: motion-reveal-up 320ms var(--ease-out) 40ms both; }
+.result-main-col > p:not(.privacy-note):not(.file-hint):not(.error-message) { animation: motion-reveal-up 360ms var(--ease-out) 120ms both; }
+.result-actions { animation: motion-reveal-up 360ms var(--ease-out) 180ms both; }
+.file-hint { animation: motion-reveal-up 320ms var(--ease-out) 220ms both; }
+.result-share { animation: motion-reveal-up 420ms var(--ease-out) 140ms both; }
+.result-reset { animation: motion-reveal-up 380ms var(--ease-out) 260ms both; }
 .result-photo-wrap { animation: motion-print-in 700ms var(--ease-out) both; }
 .result-photo-float { animation: motion-result-float 4.8s ease-in-out 650ms infinite; }
 .result-photo-shadow { animation: motion-result-shadow 4.8s ease-in-out 650ms infinite; }
@@ -446,6 +497,26 @@ html.native-view-transition .page-enter { animation: none; }
   0%, 100% { transform: translateY(0) rotate(-10deg); }
   50% { transform: translateY(-10px) rotate(-4deg); }
 }
+@keyframes motion-orbit-spin-rev {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
+}
+@keyframes motion-orbit-glow {
+  0%, 100% { opacity: .75; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+@keyframes motion-trajectory-glow {
+  0%, 100% { opacity: .75; filter: drop-shadow(0 0 4px #ff8d2466); }
+  50% { opacity: 1; filter: drop-shadow(0 0 10px #ff8d24cc); }
+}
+@keyframes motion-live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .55; transform: scale(1.25); }
+}
+@keyframes motion-setup-float {
+  0%, 100% { transform: scale(var(--preview-scale, 1)) rotate(var(--preview-angle, 3deg)) translateY(0); }
+  50% { transform: scale(var(--preview-scale, 1)) rotate(calc(var(--preview-angle, 3deg) - 1.2deg)) translateY(-8px); }
+}
 @keyframes motion-qr-in {
   from { opacity: 0; transform: scale(.9); }
   to { opacity: 1; transform: scale(1); }
@@ -474,6 +545,9 @@ html.native-view-transition .page-enter { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .landing-frame-float,
+  .landing-photo-shadow,
+  .landing-sparkle-a,
+  .landing-sparkle-b,
   .result-photo-float,
   .result-photo-shadow,
   .result-orbit-outer,
@@ -481,6 +555,13 @@ html.native-view-transition .page-enter { animation: none; }
   .result-sparkle-a,
   .result-sparkle-b,
   .result-badge-float,
+  .orbit-outer,
+  .orbit-inner,
+  .orbit-glow,
+  .hero-trajectory path,
+  .live-status i,
+  .camera-ready-label i,
+  .camera-start-overlay span,
   .float-icon,
   .animated-person,
   .person-arm,
@@ -499,6 +580,19 @@ html.native-view-transition .page-enter { animation: none; }
   .camera-error-icon,
   .guide-step,
   .shot-card,
+  .result-kicker,
+  .result-main-col > p,
+  .result-actions,
+  .file-hint,
+  .result-share,
+  .result-reset,
+  .setup-options,
+  .setup-actions,
+  .camera-side,
+  .camera-bottom-progress,
+  .review-mode,
+  .review-actions,
+  .global-footer,
   .result-photo-wrap,
   .result-appearance-panel,
   .setup-preview .layout-preview,

@@ -204,7 +204,7 @@ export default function CameraBooth({ indices, shots, poseCount, layoutId, frame
           <div className="camera-thumbnails">{Array.from({ length: poseCount }, (_, index) => <div className={`camera-thumb ${index === activeIndex ? 'active' : ''} ${shotComplete && index === activeIndex ? 'pose-arrival' : ''}`} style={{ '--stagger-index': index }} key={index}>{shots[index] ? <img src={shots[index].toDataURL('image/jpeg', 0.8)} alt={`Pose ${index + 1}`} /> : <><IconPlaceholder /><b>POSE {String(index + 1).padStart(2, '0')}</b></>}</div>)}</div>
         </aside>
       </div>
-      <div className="camera-bottom-note"><span>{frame.name.toUpperCase()}</span><button onClick={onCancel}>Kembali <kbd>ESC</kbd></button></div>
+      <div className="camera-bottom-note"><span>{frame.name.toUpperCase()}</span><button onClick={onCancel}>Kembali <kbd>B</kbd></button></div>
     </main>
   )
 }
