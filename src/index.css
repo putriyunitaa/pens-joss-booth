@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource/poppins/latin-800.css";
+@import "@fontsource/poppins/latin-900.css";
+
+@font-face {
+  font-family: "Poppins Metric Fallback";
+  src: local("Arial");
+  size-adjust: 100%;
+  ascent-override: 100%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: Poppins, "Poppins Metric Fallback", Inter, "Segoe UI", Arial, sans-serif;
+  color: #f7f4ed;
+  background: #071632;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  --ink: #06142f;
+  --paper: #f7f8ff;
+  --muted: #a7b9d7;
+  --navy: #06142f;
+  --deep: #0a1f4d;
+  --blue: #14487a;
+  --gold: #f3c903;
+  --orange: #f58220;
+  --yellow: var(--orange);
+  --cyan: #4dd0ff;
+  --line: rgba(93, 143, 205, 0.22);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  color: #17304f;
+  background: #f3f7fc;
+  --paper: #102b4d;
+  --muted: #526984;
+  --line: rgba(40, 76, 119, 0.18);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 68% 46%, rgba(13, 69, 119, 0.2), transparent 42%),
+    var(--navy);
+}
+
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse at 68% 46%, rgba(86, 169, 214, 0.12), transparent 42%),
+    #f3f7fc;
+}
+
+button { font: inherit; }
+button:focus-visible { outline: 3px solid #f6c64a; outline-offset: 3px; }
+::selection { color: #10191e; background: #f6c64a; }
